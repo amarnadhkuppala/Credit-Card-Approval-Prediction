@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# Packaging
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+
+# Notebooks
+.ipynb_checkpoints/
+*.ipynb
+
+# Model artefacts are committed on purpose: Vercel's serverless deploy has
+# no build step to regenerate them, so models/*.joblib and *.json need to
+# already be in the repo. Retrain locally with `python -m src.train` and
+# commit the updated files when the model changes.
+
+# Runtime data
+data/submissions.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Vercel local cache
+.vercel/
+
+# Local log/output files
+*.txt
+!requirements.txt

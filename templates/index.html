@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Credit Approval Estimator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- ── Top navigation bar ── -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="5" width="20" height="14" rx="3" stroke="currentColor" stroke-width="2"/>
+        <path d="M2 10h20" stroke="currentColor" stroke-width="2"/>
+        <rect x="5" y="14" width="4" height="2" rx="1" fill="currentColor"/>
+      </svg>
+      <span>CreditScope</span>
+    </div>
+    <nav class="topbar-nav" aria-label="Page sections">
+      <a href="#form-panel">Application</a>
+      <a href="#model-panel">Model Stats</a>
+      <a href="#history-panel">History</a>
+    </nav>
+    <div class="topbar-badge">
+      <span class="badge-dot" aria-hidden="true"></span>
+      <span>Model ready</span>
+    </div>
+  </header>
+
+  <!-- ── Main layout: sidebar + content ── -->
+  <div class="app-shell">
+
+    <!-- LEFT: Application form -->
+    <aside class="sidebar" id="form-panel" aria-label="Application form">
+
+      <div class="sidebar-header">
+        <h1>Applicant Profile</h1>
+        <p>Fill in the fields below to get an instant credit approval estimate.</p>
+      </div>
+
+      <!-- Step progress indicator -->
+      <div class="steps" aria-label="Form sections">
+        <button class="step active" data-step="1" type="button" aria-pressed="true">
+          <span class="step-num">1</span>
+          <span>Identity</span>
+        </button>
+        <span class="step-divider" aria-hidden="true"></span>
+        <button class="step" data-step="2" type="button" aria-pressed="false">
+          <span class="step-num">2</span>
+          <span>Livelihood</span>
+        </button>
+        <span class="step-divider" aria-hidden="true"></span>
+        <button class="step" data-step="3" type="button" aria-pressed="false">
+          <span class="step-num">3</span>
+          <span>Assets</span>
+        </button>
+      </div>
+
+      <form id="predictForm" novalidate>
+
+        <!-- Step 1: Identity -->
+        <div class="form-step" id="step-1">
+          <div class="field-row">
+            <div class="field">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" required></select>
+            </div>
+            <div class="field">
+              <label for="age">Age <span class="unit">yrs</span></label>
+              <input type="number" id="age" name="age" min="18" max="90" value="34" required>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="family_status">Marital status</label>
+              <select id="family_status" name="family_status" required></select>
+            </div>
+            <div class="field">
+              <label for="children">Children</label>
+              <input type="number" id="children" name="children" min="0" max="10" value="0" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="family_members">Total family members</label>
+            <input type="number" id="family_members" name="family_members" min="1" max="15" value="2" required>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-next" data-next="2">Next <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+
+        <!-- Step 2: Livelihood -->
+        <div class="form-step hidden" id="step-2">
+          <div class="field">
+            <label for="income_type">Income type</label>
+            <select id="income_type" name="income_type" required></select>
+          </div>
+          <div class="field">
+            <label for="occupation">Occupation</label>
+            <select id="occupation" name="occupation" required></select>
+          </div>
+          <div class="field">
+            <label for="income">Annual income <span class="unit">₹ / year</span></label>
+            <input type="number" id="income" name="income" min="0" step="1000" value="180000" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="years_employed">Years employed</label>
+              <input type="number" id="years_employed" name="years_employed" min="0" max="50" step="0.5" value="5" required>
+            </div>
+            <div class="field">
+              <label for="education">Education</label>
+              <select id="education" name="education" required></select>
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn-back" data-back="1"><span aria-hidden="true">←</span> Back</button>
+            <button type="button" class="btn btn-next" data-next="3">Next <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+
+        <!-- Step 3: Assets & Contact -->
+        <div class="form-step hidden" id="step-3">
+          <div class="field">
+            <label for="housing_type">Housing type</label>
+            <select id="housing_type" name="housing_type" required></select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="own_car">Owns a car</label>
+              <select id="own_car" name="own_car">
+                <option value="Y">Yes</option>
+                <option value="N">No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="own_realty">Owns realty</label>
+              <select id="own_realty" name="own_realty">
+                <option value="Y">Yes</option>
+                <option value="N">No</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="contact-flags" role="group" aria-label="Contact flags">
+            <span class="flags-label">Contact on file</span>
+            <div class="flags-row">
+              <label class="toggle">
+                <input type="checkbox" id="work_phone" name="work_phone">
+                <span class="toggle-track" aria-hidden="true"></span>
+                <span>Work phone</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="phone" name="phone" checked>
+                <span class="toggle-track" aria-hidden="true"></span>
+                <span>Personal phone</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="email" name="email">
+                <span class="toggle-track" aria-hidden="true"></span>
+                <span>Email</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn btn-back" data-back="2"><span aria-hidden="true">←</span> Back</button>
+            <button type="submit" class="btn btn-submit" id="submitBtn">
+              <span id="submitLabel">Get Estimate</span>
+              <svg id="submitSpinner" class="spinner hidden" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="31.4" stroke-dashoffset="10"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </aside>
+
+    <!-- RIGHT: Results + dashboard -->
+    <main class="main-content">
+
+      <!-- Result card (shown after prediction) -->
+      <section class="result-section" id="result-section" aria-live="polite" aria-label="Prediction result">
+        <div class="result-card" id="resultCard">
+          <div class="result-card-inner">
+            <div class="result-icon" id="resultIcon" aria-hidden="true"></div>
+            <div class="result-text">
+              <div class="result-verdict" id="resultVerdict">—</div>
+              <div class="result-band" id="resultBand">Submit an application to see a result</div>
+            </div>
+            <div class="result-pct" id="resultPct">—</div>
+          </div>
+          <!-- Probability gauge bar -->
+          <div class="gauge-wrap" aria-label="Approval probability gauge">
+            <div class="gauge-track">
+              <div class="gauge-fill" id="gaugeFill" style="width: 0%"></div>
+              <div class="gauge-midline" aria-hidden="true"></div>
+            </div>
+            <div class="gauge-labels" aria-hidden="true">
+              <span>0% — Unlikely</span>
+              <span>50%</span>
+              <span>Likely — 100%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Model stats panel -->
+      <section class="panel" id="model-panel" aria-label="Model statistics">
+        <div class="panel-header">
+          <h2>Model Performance</h2>
+          <span class="panel-tag" id="modelType">—</span>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-tile">
+            <div class="metric-val" id="mAccuracy">—</div>
+            <div class="metric-lbl">Accuracy</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-val" id="mPrecision">—</div>
+            <div class="metric-lbl">Precision</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-val" id="mRecall">—</div>
+            <div class="metric-lbl">Recall</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-val" id="mF1">—</div>
+            <div class="metric-lbl">F1 Score</div>
+          </div>
+          <div class="metric-tile highlight">
+            <div class="metric-val" id="mAuc">—</div>
+            <div class="metric-lbl">ROC AUC</div>
+          </div>
+        </div>
+
+        <div class="lower-grid">
+          <!-- Feature importance bars -->
+          <div class="feature-block">
+            <h3>Top Features</h3>
+            <div id="featureBars" class="feature-list"></div>
+          </div>
+
+          <!-- Model metadata -->
+          <div class="meta-block">
+            <h3>Training Details</h3>
+            <dl class="meta-list">
+              <dt>Algorithm</dt>
+              <dd id="nAlgo">—</dd>
+              <dt>Training samples</dt>
+              <dd id="nTrain">—</dd>
+              <dt>Test samples</dt>
+              <dd id="nTest">—</dd>
+              <dt>Dataset</dt>
+              <dd>Kaggle — Credit Card Approval Prediction</dd>
+            </dl>
+
+            <!-- Confusion matrix -->
+            <h3 class="mt-20">Confusion Matrix</h3>
+            <div class="confusion-grid" id="confusionGrid" aria-label="Confusion matrix">
+              <div class="cm-corner"></div>
+              <div class="cm-head">Pred: Rejected</div>
+              <div class="cm-head">Pred: Approved</div>
+              <div class="cm-head row">True: Rejected</div>
+              <div class="cm-cell tn" id="cmTN">—</div>
+              <div class="cm-cell fp" id="cmFP">—</div>
+              <div class="cm-head row">True: Approved</div>
+              <div class="cm-cell fn" id="cmFN">—</div>
+              <div class="cm-cell tp" id="cmTP">—</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- History panel -->
+      <section class="panel" id="history-panel" aria-label="Submission history">
+        <div class="panel-header">
+          <h2>Submission History</h2>
+          <div class="history-stats">
+            <span class="stat-chip approved" id="approvedCount">0 approved</span>
+            <span class="stat-chip rejected" id="rejectedCount">0 rejected</span>
+            <span class="stat-chip neutral" id="totalSubmissions">0 total</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="submissionsTable">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Gender · Income type</th>
+                <th>Income</th>
+                <th>Age</th>
+                <th>Outcome</th>
+                <th>Score</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr>
+                <td colspan="7" class="empty-row">No submissions yet — run an estimate above.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <span>CreditScope · Random Forest credit approval estimator · built with Flask &amp; scikit-learn</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
